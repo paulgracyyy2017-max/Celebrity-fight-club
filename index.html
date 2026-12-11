@@ -3,474 +3,1601 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Celebrity Fight Club</title>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
+
 <style>
-:root{--ink:#08060d;--gold:#f2c14e;--red:#c8102e;--paper:#f7f0e5;--mut:#c1b7c8;--panel:#171020}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--ink);color:var(--paper);font-family:'Barlow Condensed',Arial,sans-serif}
-button{font:inherit}#game{position:fixed;inset:0;width:100%;height:100%;display:block}
-.screen{position:fixed;inset:0;display:none;overflow:auto;padding:calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 105px);background:linear-gradient(120deg,rgba(8,6,13,.82),rgba(8,6,13,.94)),radial-gradient(circle at 75% 15%,#54202d,transparent 45%)}
-.screen.on{display:block}.inner{max-width:1000px;margin:auto}
-h1,h2,.display{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:.98;margin:0;letter-spacing:.5px}
-h1{font-size:clamp(3.3rem,13vw,7rem);text-shadow:4px 5px 0 var(--red)}h2{font-size:clamp(2.1rem,8vw,3.8rem);color:var(--gold)}
-p{color:var(--mut);line-height:1.35;font-size:1.12rem}
-.kicker{color:var(--gold);letter-spacing:3px;font-weight:700;text-transform:uppercase}
-.modes,.cards,.stagegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:13px;margin-top:24px}
-.panel,.mode,.stage,.fighterCard{background:linear-gradient(145deg,rgba(39,25,48,.96),rgba(15,11,21,.96));border:1px solid rgba(242,193,78,.28);border-radius:7px}
-.mode,.stage{padding:20px;text-align:left;color:var(--paper);cursor:pointer;border-left:5px solid var(--red);min-height:120px}
-.mode:active,.stage:active,.fighterCard:active{transform:scale(.985)}
-.mode strong{display:block;font:2rem Anton;color:var(--gold)}.mode span{color:var(--mut)}
-.btn{border:0;border-radius:5px;background:var(--gold);color:#100c12;padding:13px 22px;font:1.25rem Anton;cursor:pointer;box-shadow:0 4px 0 #9b7024}
-.btn.alt{background:#393142;color:white;box-shadow:0 4px 0 #17111e}.btn.red{background:var(--red);color:white;box-shadow:0 4px 0 #720a1b}
-.btn:disabled{opacity:.4}.bar{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:10px;padding:12px 14px calc(env(safe-area-inset-bottom) + 12px);background:rgba(7,5,11,.95);z-index:5}
-.back{background:none;border:0;color:var(--mut);text-decoration:underline;padding:8px 0;cursor:pointer;font-size:1.05rem}
-.cards{grid-template-columns:repeat(auto-fit,minmax(155px,1fr))}
-.fighterCard{overflow:hidden;text-align:left;color:white;cursor:pointer;border:2px solid #44374b;padding:0}
-.fighterCard.selected{border-color:var(--gold);box-shadow:0 0 0 3px #f2c14e40}
-.fighterCard canvas{width:100%;height:165px;display:block;background:#211526}
-.fighterCard .info{padding:10px}.fighterCard strong{font:1.45rem Anton;color:var(--gold)}.fighterCard small{display:block;color:var(--mut);font-size:.95rem;margin:3px 0 8px}
-.stat{font-size:.82rem;color:#d8d0dc;display:flex;gap:6px;align-items:center;margin:4px 0}.stat i{height:5px;background:#514656;flex:1}.stat b{height:5px;background:var(--gold);display:block}
-.stage{min-height:105px}.stage strong{font:1.6rem Anton;color:var(--gold);display:block}.stage small{color:var(--mut)}
-#hud{display:none;position:fixed;top:0;left:0;right:0;z-index:3;padding:calc(env(safe-area-inset-top) + 9px) 10px 8px;background:linear-gradient(#08060ddd,transparent);gap:9px;align-items:flex-start}
-body.fighting #hud,body.fighting #controls{display:flex}
-.hudside{flex:1;min-width:0}.hudside.right{text-align:right}.hudside strong{font:1.15rem Anton;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.meter{height:12px;background:#ffffff26;margin-top:4px;border-radius:3px;overflow:hidden}.meter span{height:100%;display:block;background:linear-gradient(90deg,#df253e,#ff9b44);width:100%;transition:width .12s}
-.stamina{height:5px;background:#ffffff25;margin-top:4px}.stamina span{height:100%;display:block;background:#59c9ed;width:100%}
-#fightClock{text-align:center;min-width:70px;font-family:Anton}#fightClock b{font-size:1.9rem;color:var(--gold);display:block;line-height:1}
-#fightClock small{font:.8rem 'Barlow Condensed';color:var(--mut)}#fightClock button{border:0;background:none;color:white;text-decoration:underline;font-size:.8rem}
-#controls{display:none;position:fixed;bottom:0;left:0;right:0;z-index:4;align-items:flex-end;justify-content:space-between;gap:9px;padding:10px 10px calc(env(safe-area-inset-bottom) + 10px);background:linear-gradient(transparent,#08060de8)}
-#joy{width:120px;height:120px;flex:none;border:2px solid #ffffff70;border-radius:50%;background:#ffffff12;position:relative;touch-action:none}
-#knob{position:absolute;width:48px;height:48px;border-radius:50%;background:#f2c14ee8;left:34px;top:34px;pointer-events:none;box-shadow:0 2px 12px #000}
-#actions{display:grid;grid-template-columns:repeat(2,minmax(62px,1fr));gap:6px;width:min(54%,250px)}
-#actions button{border:0;border-radius:6px;color:white;padding:14px 4px;font:1.05rem Anton;touch-action:none;box-shadow:inset 0 -4px #0004}
-#jab{background:#2868c8}#power{background:#c8102e}#block{background:#5b5267}#dodge{background:#168c70}#special{background:var(--gold);color:#100c12!important;grid-column:span 2}
-#banner{display:none;position:fixed;z-index:6;inset:0;align-items:center;justify-content:center;text-align:center;background:#05030ab8;padding:24px;pointer-events:none}
-#banner div{font:clamp(2.5rem,10vw,5rem) Anton;color:var(--gold);text-shadow:4px 4px var(--red)}
-#banner small{display:block;font:1.2rem 'Barlow Condensed';color:white;text-shadow:none;margin-top:8px}
-#toast{position:fixed;z-index:7;top:25%;left:0;right:0;text-align:center;font:2rem Anton;color:var(--gold);text-shadow:2px 3px #000;pointer-events:none}
-#count{display:none;position:fixed;z-index:6;top:34%;left:0;right:0;text-align:center;font:5rem Anton;color:white;text-shadow:4px 4px var(--red);pointer-events:none}
-.resultStats{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.resultStats div{background:#ffffff12;padding:12px 18px;border-radius:5px}
-@media(max-width:390px){#joy{width:104px;height:104px}#knob{left:27px;top:27px}#actions button{padding:12px 2px;font-size:.95rem}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+:root {
+  --gold:#f2c14e;
+  --red:#c8102e;
+  --dark:#080510;
+  --paper:#f8f0e7;
+}
+
+* { box-sizing:border-box; }
+
+html,body {
+  margin:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background:var(--dark);
+  color:var(--paper);
+  font-family:'Barlow Condensed',sans-serif;
+}
+
+button { font-family:inherit; cursor:pointer; }
+
+#game {
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+}
+
+.screen {
+  position:fixed;
+  inset:0;
+  display:none;
+  overflow-y:auto;
+  padding:45px 20px 110px;
+  background:linear-gradient(145deg,rgba(8,5,16,.92),rgba(24,10,30,.88));
+  z-index:5;
+}
+
+.screen.active { display:block; }
+
+.inner {
+  max-width:850px;
+  margin:auto;
+}
+
+.tag {
+  color:var(--gold);
+  font-weight:800;
+  letter-spacing:5px;
+  font-size:18px;
+}
+
+h1 {
+  font-family:Anton,sans-serif;
+  font-size:clamp(55px,12vw,100px);
+  line-height:.91;
+  margin:15px 0;
+  text-shadow:5px 5px 0 var(--red);
+}
+
+h2 {
+  font-family:Anton,sans-serif;
+  color:var(--gold);
+  font-size:38px;
+  margin:12px 0;
+}
+
+p {
+  color:#c8bdce;
+  font-size:21px;
+}
+
+.menu-list {
+  display:grid;
+  gap:15px;
+  margin-top:35px;
+}
+
+.menu-option {
+  width:100%;
+  text-align:left;
+  color:white;
+  padding:22px;
+  border:1px solid #6b5331;
+  border-left:9px solid var(--red);
+  border-radius:12px;
+  background:linear-gradient(110deg,#24172c,#100b19);
+  transition:.2s;
+}
+
+.menu-option:active { transform:scale(.98); }
+
+.menu-option strong {
+  display:block;
+  color:var(--gold);
+  font-family:Anton,sans-serif;
+  font-size:30px;
+  font-weight:400;
+}
+
+.menu-option span {
+  display:block;
+  font-size:19px;
+  color:#d0c5d3;
+  margin-top:5px;
+}
+
+.online {
+  border-left-color:#3ca9ef;
+  background:linear-gradient(110deg,#10283b,#100b19);
+}
+
+.online strong { color:#76caff; }
+
+.coming {
+  font-size:13px!important;
+  color:#76caff!important;
+  letter-spacing:2px;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin-top:25px;
+}
+
+.fighter-card {
+  background:#1c1427;
+  border:2px solid #403148;
+  border-radius:10px;
+  overflow:hidden;
+  color:white;
+  text-align:left;
+  padding:0;
+}
+
+.fighter-card.selected {
+  border-color:var(--gold);
+  box-shadow:0 0 15px #f2c14e66;
+}
+
+.fighter-card canvas {
+  display:block;
+  width:100%;
+  height:150px;
+  background:linear-gradient(#30223e,#100b18);
+}
+
+.fighter-info { padding:10px; }
+
+.fighter-info strong {
+  display:block;
+  font-family:Anton,sans-serif;
+  font-size:21px;
+  color:var(--gold);
+  font-weight:400;
+}
+
+.fighter-info small { color:#bcb0c5; }
+
+.statline {
+  height:5px;
+  background:#493e50;
+  margin-top:7px;
+  border-radius:5px;
+  overflow:hidden;
+}
+
+.statline i {
+  display:block;
+  height:100%;
+  background:var(--gold);
+}
+
+.bottom {
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  z-index:8;
+  padding:12px 18px calc(12px + env(safe-area-inset-bottom));
+  background:#080510ed;
+  display:flex;
+  justify-content:center;
+  gap:12px;
+}
+
+.btn {
+  background:var(--gold);
+  color:#120b13;
+  border:0;
+  padding:14px 25px;
+  font-family:Anton,sans-serif;
+  font-size:23px;
+  border-radius:7px;
+}
+
+.btn.secondary {
+  background:#393044;
+  color:white;
+}
+
+.btn:disabled { opacity:.4; }
+
+#hud {
+  display:none;
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  z-index:4;
+  padding:calc(12px + env(safe-area-inset-top)) 12px 8px;
+  background:linear-gradient(#000a,transparent);
+  align-items:flex-start;
+  gap:9px;
+}
+
+body.playing #hud { display:flex; }
+
+.side { flex:1; min-width:0; }
+
+.side.right { text-align:right; }
+
+.side b {
+  font-family:Anton,sans-serif;
+  font-size:clamp(16px,4vw,25px);
+  font-weight:400;
+}
+
+.health {
+  height:14px;
+  margin-top:5px;
+  background:#49404e;
+  border-radius:3px;
+  overflow:hidden;
+}
+
+.health i {
+  display:block;
+  height:100%;
+  width:100%;
+  background:linear-gradient(90deg,#e62d45,#ff913f);
+  transition:width .15s;
+}
+
+.energy {
+  height:8px;
+  margin-top:6px;
+  background:#39303f;
+  border-radius:4px;
+  overflow:hidden;
+}
+
+.energy i {
+  display:block;
+  height:100%;
+  width:100%;
+  background:#55c8ed;
+}
+
+#clock {
+  text-align:center;
+  min-width:65px;
+}
+
+#clock strong {
+  font-family:Anton,sans-serif;
+  display:block;
+  color:var(--gold);
+  font-size:37px;
+  line-height:1;
+}
+
+#clock small {
+  font-size:13px;
+  color:#fff;
+}
+
+#clock button {
+  border:0;
+  background:none;
+  color:#ddd;
+  text-decoration:underline;
+  font-size:15px;
+}
+
+#controls {
+  display:none;
+  position:fixed;
+  z-index:4;
+  left:0;
+  right:0;
+  bottom:0;
+  padding:10px 12px calc(15px + env(safe-area-inset-bottom));
+  justify-content:space-between;
+  align-items:flex-end;
+  gap:12px;
+  background:linear-gradient(transparent,#0007);
+}
+
+body.playing #controls { display:flex; }
+
+#joy {
+  width:120px;
+  height:120px;
+  border-radius:50%;
+  border:3px solid #ffffff55;
+  background:#ffffff20;
+  position:relative;
+  flex:none;
+  touch-action:none;
+}
+
+#knob {
+  position:absolute;
+  width:49px;
+  height:49px;
+  border-radius:50%;
+  background:#f2c14e;
+  left:33px;
+  top:33px;
+  box-shadow:0 3px 12px #0008;
+  pointer-events:none;
+}
+
+#actions {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  width:min(68%,400px);
+}
+
+#actions button {
+  border:0;
+  border-radius:9px;
+  min-height:64px;
+  color:white;
+  font-family:Anton,sans-serif;
+  font-size:clamp(19px,5vw,27px);
+  box-shadow:inset 0 -5px 0 #0003;
+  touch-action:none;
+  user-select:none;
+}
+
+#jab { background:#3074d5; }
+#power { background:#ce1537; }
+#block { background:#5d5573; }
+#dodge { background:#169b7b; }
+#special {
+  background:var(--gold);
+  color:#160e16!important;
+  grid-column:span 2;
+}
+#special:disabled { opacity:.4; }
+
+#announcement {
+  position:fixed;
+  z-index:10;
+  inset:0;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:25px;
+  pointer-events:none;
+  background:#0005;
+  font-family:Anton,sans-serif;
+  font-size:clamp(40px,10vw,75px);
+  color:var(--gold);
+  text-shadow:4px 5px 0 var(--red);
+}
+
+#announcement small {
+  display:block;
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:22px;
+  color:white;
+  text-shadow:0 2px 5px #000;
+}
+
+#result h1 { font-size:75px; }
+
+#soundButton {
+  position:fixed;
+  top:12px;
+  right:14px;
+  z-index:20;
+  background:#ffffff18;
+  border:1px solid #ffffff55;
+  color:white;
+  border-radius:30px;
+  padding:9px 15px;
+}
+
+#count {
+  display:none;
+  position:fixed;
+  top:35%;
+  left:0;
+  right:0;
+  text-align:center;
+  font-family:Anton,sans-serif;
+  color:white;
+  font-size:75px;
+  text-shadow:4px 4px var(--red);
+  z-index:3;
+  pointer-events:none;
+}
+
+@media(max-width:390px) {
+  #joy { width:100px;height:100px; }
+  #knob { left:26px;top:26px; }
+  #actions button { min-height:58px; }
+  .grid { gap:8px; }
+}
 </style>
 </head>
+
 <body>
+
 <canvas id="game"></canvas>
+<button id="soundButton" onclick="toggleSound()">♫ SOUND ON</button>
 
-<section class="screen on" id="home"><div class="inner">
-<div class="kicker">The ring is waiting</div><h1>CELEBRITY<br>FIGHT CLUB</h1>
+<!-- MAIN MENU -->
+<section class="screen active" id="home">
+<div class="inner">
+
+<div class="tag">THE RING IS WAITING</div>
+
+<h1>CELEBRITY<br>FIGHT CLUB</h1>
+
 <p>Rivalries. Big moments. No easy victories.</p>
-<div class="modes">
-<button class="mode" onclick="openSelection('fight')"><strong>FIGHT A STAR</strong><span>Choose any celebrity for a quick fight. No compulsory levels.</span></button>
-<button class="mode" onclick="openSelection('rescue')"><strong>RESCUE A STAR</strong><span>Take on a captor, free a celebrity and unlock the next mission.</span></button>
-<button class="mode" onclick="openStages()"><strong>CHAMPIONSHIP</strong><span>Fight through a ten-stage tournament and claim the belt.</span></button>
+
+<div class="menu-list">
+
+<button class="menu-option" onclick="openSelection('fight')">
+<strong>FIGHT A STAR</strong>
+<span>Choose any celebrity for a quick fight. No compulsory levels.</span>
+</button>
+
+<button class="menu-option" onclick="openSelection('rescue')">
+<strong>RESCUE A STAR</strong>
+<span>Take on a captor, free a celebrity and unlock the next mission.</span>
+</button>
+
+<button class="menu-option" onclick="openSelection('championship')">
+<strong>CHAMPIONSHIP</strong>
+<span>Fight through a ten-stage tournament and claim the belt.</span>
+</button>
+
+<button class="menu-option online" onclick="onlineMessage()">
+<strong>ONLINE MULTIPLAYER</strong>
+<span>Challenge another player in a head-to-head boxing battle.</span>
+<span class="coming">MULTIPLAYER CONNECTION COMING SOON</span>
+</button>
+
+<button class="menu-option" onclick="showRecords()">
+<strong>YOUR FIGHT RECORD</strong>
+<span>View victories, defeats and rescued celebrities.</span>
+</button>
+
 </div>
-<div class="panel" style="padding:15px;margin-top:18px"><div class="kicker">Your fight record</div><div id="record">Wins: 0 · Coins: 0 · Rescued: 0</div></div>
-</div></section>
+</div>
+</section>
 
-<section class="screen" id="select"><div class="inner"><button class="back" onclick="show('home')">← Main menu</button><div class="kicker" id="selKicker">Choose your fighter</div><h2 id="selTitle">Choose a star</h2><p id="selDesc">Every fighter has a different style. Study their strengths before entering the ring.</p><div class="cards" id="cards"></div></div><div class="bar"><button class="btn" id="selectGo" disabled onclick="confirmSelection()">Choose a star</button></div></section>
+<!-- CHARACTER SELECTION -->
+<section class="screen" id="selection">
+<div class="inner">
+<button class="btn secondary" onclick="showScreen('home')">← BACK</button>
+<h2 id="selectionTitle">CHOOSE YOUR FIGHTER</h2>
+<p id="selectionText"></p>
+<div class="grid" id="fighterGrid"></div>
+</div>
+<div class="bottom">
+<button class="btn" id="startButton" disabled onclick="beginGame()">SELECT A STAR</button>
+</div>
+</section>
 
-<section class="screen" id="stages"><div class="inner"><button class="back" onclick="show('home')">← Main menu</button><div class="kicker">Ten fights. One champion.</div><h2>CHAMPIONSHIP ROAD</h2><p>Win each stage to unlock the next arena and opponent. Your progress is saved on this device.</p><div class="stagegrid" id="stageGrid"></div></div></section>
+<!-- RESULT -->
+<section class="screen" id="result">
+<div class="inner" id="resultContent"></div>
+</section>
 
-<section class="screen" id="result"><div class="inner" id="resultContent"></div></section>
-
+<!-- FIGHT HUD -->
 <div id="hud">
-<div class="hudside"><strong id="playerName">YOU</strong><div class="meter"><span id="playerHp"></span></div><div class="stamina"><span id="playerSt"></span></div></div>
-<div id="fightClock"><small id="roundText">ROUND 1</small><b id="timer">60</b><button onclick="quitFight()">QUIT</button></div>
-<div class="hudside right"><strong id="enemyName">RIVAL</strong><div class="meter"><span id="enemyHp"></span></div><div class="stamina"><span id="enemySt"></span></div></div>
+<div class="side">
+<b id="playerName">YOU</b>
+<div class="health"><i id="playerHealth"></i></div>
+<div class="energy"><i id="playerEnergy"></i></div>
+</div>
+
+<div id="clock">
+<small id="roundText">ROUND 1</small>
+<strong id="timer">60</strong>
+<button onclick="quitGame()">QUIT</button>
+</div>
+
+<div class="side right">
+<b id="enemyName">OPPONENT</b>
+<div class="health"><i id="enemyHealth"></i></div>
+<div class="energy"><i id="enemyEnergy"></i></div>
+</div>
 </div>
 
 <div id="controls">
-<div id="joy"><i id="knob"></i></div>
+<div id="joy"><div id="knob"></div></div>
+
 <div id="actions">
-<button id="jab">JAB</button><button id="power">POWER</button>
-<button id="block">BLOCK</button><button id="dodge">DODGE</button>
-<button id="special">SPECIAL</button>
-</div></div>
-<div id="banner"><div id="bannerText">ROUND ONE<small>Get ready!</small></div></div>
-<div id="toast"></div><div id="count"></div>
+<button id="jab">JAB</button>
+<button id="power">POWER</button>
+<button id="block">BLOCK</button>
+<button id="dodge">DODGE</button>
+<button id="special">SPECIAL MOVE</button>
+</div>
+</div>
+
+<div id="announcement"></div>
+<div id="count"></div>
 
 <script>
-'use strict';
-const $=id=>document.getElementById(id);
+const $ = id => document.getElementById(id);
 
-const STARS=[
-{name:'Zara Vale',role:'Pop superstar',skin:'#bd805d',hair:'#24151d',style:'Quick striker',shorts:'#b91857',glove:'#ed2e73',power:70,speed:94,defense:66,signature:'LIGHTNING JAB',personality:'Fast and elusive',height:1},
-{name:'Marcus Steel',role:'Action movie star',skin:'#815038',hair:'#17110e',style:'Power puncher',shorts:'#1d416b',glove:'#d32f2f',power:94,speed:62,defense:83,signature:'STEEL UPPERCUT',personality:'Slow but devastating',height:1.13,beard:true},
-{name:'Nova King',role:'Music icon',skin:'#925b3d',hair:'#17100d',style:'Combo specialist',shorts:'#6840a0',glove:'#ffb300',power:79,speed:83,defense:73,signature:'RHYTHM COMBO',personality:'Unpredictable combinations',height:1,afro:true},
-{name:'Alex Storm',role:'Sports star',skin:'#efbd98',hair:'#65401f',style:'Balanced boxer',shorts:'#008b7b',glove:'#263238',power:85,speed:86,defense:65,signature:'THUNDER HOOK',personality:'Pressures the opponent',height:1.06},
-{name:'Maya Blaze',role:'TV host',skin:'#a66a4d',hair:'#1c1110',style:'Counter fighter',shorts:'#e86b13',glove:'#ff7043',power:74,speed:88,defense:82,signature:'BLAZE COUNTER',personality:'Punishes careless attacks',height:.98},
-{name:'Dante Cross',role:'Film star',skin:'#d8a17f',hair:'#171717',style:'Technical boxer',shorts:'#422b27',glove:'#b71c1c',power:88,speed:74,defense:81,signature:'CROSSFIRE COMBO',personality:'Patient and tactical',height:1.08,beard:true}
+const STARS = [
+{
+name:"Zara Vale",role:"Pop Superstar",
+skin:"#b87951",hair:"#241419",shorts:"#c2185b",
+glove:"#ed2470",style:"long",power:70,speed:94,defense:65,
+signature:"LIGHTNING JAB"
+},
+{
+name:"Marcus Steel",role:"Action Movie Star",
+skin:"#78482e",hair:"#17100d",shorts:"#17416c",
+glove:"#df2525",style:"bald",beard:true,
+power:95,speed:62,defense:88,
+signature:"STEEL UPPERCUT"
+},
+{
+name:"Nova King",role:"Music Icon",
+skin:"#925b3b",hair:"#18110e",shorts:"#673ba0",
+glove:"#ffb900",style:"afro",power:82,speed:82,defense:73,
+signature:"RHYTHM COMBO"
+},
+{
+name:"Alex Storm",role:"Sports Star",
+skin:"#e9b993",hair:"#65401f",shorts:"#008b80",
+glove:"#263238",style:"short",power:87,speed:88,defense:65,
+signature:"THUNDER HOOK"
+},
+{
+name:"Maya Blaze",role:"TV Host",
+skin:"#a66a49",hair:"#1c100e",shorts:"#ed6c16",
+glove:"#ff7043",style:"bun",power:74,speed:92,defense:75,
+signature:"BLAZE COUNTER"
+},
+{
+name:"Dante Cross",role:"Film Star",
+skin:"#d5a17c",hair:"#171515",shorts:"#432b24",
+glove:"#b71c1c",style:"short",beard:true,
+power:89,speed:73,defense:80,
+signature:"CROSSFIRE COMBO"
+}
 ];
 
-const CAPTORS=[
-{name:'THE CRUSHER',role:'Underground champion',skin:'#98674c',hair:'#111',shorts:'#481d20',glove:'#6d4035',power:91,speed:62,defense:82,signature:'CRUSHER SLAM',style:'heavy',height:1.18,beard:true},
-{name:'IRON FIST',role:'Rooftop enforcer',skin:'#704a3a',hair:'#111',shorts:'#37474f',glove:'#90a4ae',power:85,speed:78,defense:84,signature:'IRON HAMMER',style:'guard',height:1.1},
-{name:'RAZOR',role:'Arena enforcer',skin:'#ddb08e',hair:'#a51d27',shorts:'#191919',glove:'#d50000',power:81,speed:94,defense:72,signature:'RAZOR RUSH',style:'fast',height:1.02}
+const CAPTORS = [
+{name:"THE CRUSHER",skin:"#936044",hair:"#151010",shorts:"#421b20",glove:"#75432d",power:91,speed:64,defense:80,style:"bald",beard:true},
+{name:"IRON FIST",skin:"#704936",hair:"#151010",shorts:"#37474f",glove:"#90a4ae",power:86,speed:78,defense:83,style:"short"},
+{name:"RAZOR",skin:"#dfad8c",hair:"#a82020",shorts:"#171717",glove:"#d50000",power:82,speed:96,defense:72,style:"mohawk"}
 ];
 
-const HERO={name:'YOU',skin:'#b07850',hair:'#2b1b12',shorts:'#1768c5',glove:'#f2c14e',power:84,speed:84,defense:76,signature:'HAYMAKER',height:1.03};
+const HERO = {
+name:"YOU",skin:"#b07850",hair:"#26170f",
+shorts:"#1764b7",glove:"#f2c14e",
+power:83,speed:85,defense:75,style:"short"
+};
 
-const STAGES=[
-['Training Arena','Learn the ropes','Rookie Boxer',1],
-['Backstreet Gym','A quick and hungry rival','Street Hawk',1.08],
-['Harbor Brawl','A heavy hitter controls the ring','Dock Crusher',1.15],
-['Neon Arena','A fast counter-puncher','Flashpoint',1.22],
-['Steelworks','A defensive wall','The Wall',1.3],
-['Rooftop Rumble','A relentless pressure fighter','Skyline',1.38],
-['Underground Pit','A dangerous power boxer','Grinder',1.47],
-['City Showdown','A tactical champion','The Tactician',1.56],
-['All-Star Arena','A fierce all-rounder','Viper',1.68],
-['Championship Night','The reigning champion','The Legend',1.82]
+const MISSIONS = [
+"Zara was taken after her concert. Defeat The Crusher and free her.",
+"Marcus is trapped inside a rooftop fighting cage. Defeat Iron Fist.",
+"Nova is being held in an abandoned arena. Razor is guarding the entrance.",
+"Alex was captured after the championship game. Defeat The Crusher.",
+"Maya was taken during a live television broadcast. Defeat Iron Fist.",
+"Dante disappeared before his film premiere. Defeat Razor."
 ];
 
-const rescueStories=[
-'The Crusher ambushed Zara after her sold-out concert. Fight through his underground crew and bring her home.',
-'Iron Fist has locked Marcus inside a rooftop cage. Beat the enforcer before the final bell.',
-'Razor has taken Nova to an abandoned arena. Win the main event to set the music icon free.',
-'The Crusher grabbed Alex after the championship game. Take the fight to his underground pit.',
-'Iron Fist interrupted Maya during a live broadcast. Defeat him and get her back on air.',
-'Razor snatched Dante outside his movie premiere. End the ambush and free the film star.'
-];
+let canvas=$("game"),ctx=canvas.getContext("2d");
+let W=0,H=0,D=1,floor=0;
+let state="menu",mode="fight",selected=null;
+let player,enemy,round=1,time=60;
+let last=0,elapsed=0;
+let joystick={x:0,y:0};
+let blocking=false;
+let audioOn=true,audio=null;
+let effects=[];
+let crowdPhase=0;
+let tournamentStage=1;
 
-let mode='fight',selected=null,stageIndex=0,player,enemy,round=1,timeLeft=60,playing=false,paused=false,last=0,elapsed=0,shake=0,toastTimer=0,entranceTimer=0;
-let joyX=0,joyY=0,blockHeld=false,keys={},particles=[],crowdHype=0,combo=0,comboTimer=0,roundWins=[0,0],fightStats={hits:0,blocks:0,knockdowns:0};
+function saved(key,def){
+try{return JSON.parse(localStorage.getItem("cfc_"+key))??def}
+catch(e){return def}
+}
 
-let progress=loadProgress();
-function loadProgress(){try{return Object.assign({wins:0,coins:0,rescued:[],stage:0,achievements:[]},JSON.parse(localStorage.getItem('cfcProgress')||'{}'))}catch(e){return{wins:0,coins:0,rescued:[],stage:0,achievements:[]}}}
-function save(){try{localStorage.setItem('cfcProgress',JSON.stringify(progress))}catch(e){}}
-function updateRecord(){$('record').textContent=`Wins: ${progress.wins} · Coins: ${progress.coins} · Rescued: ${progress.rescued.length}`;}
+let records=saved("records",{wins:0,losses:0});
+let rescues=saved("rescues",[]);
+let stageProgress=saved("stage",1);
 
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));document.body.classList.toggle('fighting',!id);if(id)document.body.classList.remove('fighting')}
+function saveProgress(){
+localStorage.setItem("cfc_records",JSON.stringify(records));
+localStorage.setItem("cfc_rescues",JSON.stringify(rescues));
+localStorage.setItem("cfc_stage",JSON.stringify(stageProgress));
+}
 
-function openSelection(which){
-mode=which;selected=null;$('selectGo').disabled=true;$('selectGo').textContent='Choose a star';
-$('selTitle').textContent=which==='rescue'?'WHO WILL YOU RESCUE?':'CHOOSE YOUR OPPONENT';
-$('selDesc').textContent=which==='rescue'?'Each star has a different captor and rescue story. Win to free them.':'Choose a celebrity for a quick fight. Every fighter has a distinct style.';
-$('selKicker').textContent=which==='rescue'?'Rescue campaign':'Fight a star';$('cards').innerHTML='';
-STARS.forEach((f,i)=>{
-let c=document.createElement('button');c.className='fighterCard';
-let cv=document.createElement('canvas');cv.width=240;cv.height=190;c.append(cv);drawPortrait(cv.getContext('2d'),f);
-let info=document.createElement('div');info.className='info';
-info.innerHTML=`<strong>${f.name}</strong><small>${which==='rescue'?(progress.rescued.includes(f.name)?'✓ RESCUED':'Held by '+CAPTORS[i%3].name):f.style}</small><div class="stat">Power <i><b style="width:${f.power}%"></b></i></div><div class="stat">Speed <i><b style="width:${f.speed}%"></b></i></div><div class="stat">Defense <i><b style="width:${f.defense}%"></b></i></div>`;
-c.append(info);
-c.onclick=()=>{selected=f;document.querySelectorAll('.fighterCard').forEach(x=>x.classList.toggle('selected',x===c));$('selectGo').disabled=false;$('selectGo').textContent=(mode==='rescue'?'Rescue ':'Fight ')+f.name};
-$('cards').append(c);
+function sound(type){
+if(!audioOn)return;
+try{
+if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
+if(audio.state==="suspended")audio.resume();
+
+let o=audio.createOscillator();
+let g=audio.createGain();
+o.connect(g);
+g.connect(audio.destination);
+
+let now=audio.currentTime;
+let frequency=type==="punch"?100:type==="bell"?650:type==="cheer"?420:type==="miss"?180:250;
+
+o.type=type==="punch"?"sawtooth":"triangle";
+o.frequency.setValueAtTime(frequency,now);
+o.frequency.exponentialRampToValueAtTime(type==="punch"?42:frequency*1.5,now+.12);
+
+g.gain.setValueAtTime(.0001,now);
+g.gain.exponentialRampToValueAtTime(type==="punch"?.3:.13,now+.015);
+g.gain.exponentialRampToValueAtTime(.0001,now+(type==="cheer"?.5:.22));
+
+o.start(now);
+o.stop(now+.55);
+}catch(e){}
+}
+
+function toggleSound(){
+audioOn=!audioOn;
+$("soundButton").textContent=audioOn?"♫ SOUND ON":"♫ SOUND OFF";
+if(audioOn)sound("bell");
+}
+
+function resize(){
+D=Math.min(devicePixelRatio||1,2);
+W=innerWidth;
+H=innerHeight;
+canvas.width=W*D;
+canvas.height=H*D;
+canvas.style.width=W+"px";
+canvas.style.height=H+"px";
+floor=H*.70;
+draw();
+}
+addEventListener("resize",resize);
+
+function showScreen(id){
+document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+if(id)$(id).classList.add("active");
+state=id==="home"?"menu":id;
+document.body.classList.remove("playing");
+}
+
+function onlineMessage(){
+sound("bell");
+alert("ONLINE MULTIPLAYER\n\nThis option is reserved for online player battles. A multiplayer server and player connection system will be added in a future upgrade.");
+}
+
+function openSelection(m){
+mode=m;
+selected=null;
+$("startButton").disabled=true;
+$("startButton").textContent="SELECT A STAR";
+
+$("selectionTitle").textContent=
+m==="fight"?"CHOOSE YOUR OPPONENT":
+m==="rescue"?"CHOOSE YOUR RESCUE MISSION":
+"CHAMPIONSHIP TOURNAMENT";
+
+$("selectionText").textContent=
+m==="fight"?"Pick any celebrity and enter the ring.":
+m==="rescue"?"Rescue celebrities one mission at a time.":
+"Ten stages. Ten opponents. One championship belt.";
+
+let grid=$("fighterGrid");
+grid.innerHTML="";
+
+STARS.forEach((fighter,i)=>{
+if(mode==="rescue" && i>0 && !rescues.includes(STARS[i-1].name))return;
+
+if(mode==="championship" && i>0 && i>stageProgress-1)return;
+
+let card=document.createElement("button");
+card.className="fighter-card";
+
+let portrait=document.createElement("canvas");
+portrait.width=240;
+portrait.height=150;
+
+card.appendChild(portrait);
+
+let info=document.createElement("div");
+info.className="fighter-info";
+
+info.innerHTML=`
+<strong>${fighter.name}</strong>
+<small>${fighter.role}</small>
+<div class="statline"><i style="width:${fighter.power}%"></i></div>
+<small>POWER ${fighter.power}</small>
+`;
+
+card.appendChild(info);
+grid.appendChild(card);
+
+drawPortrait(portrait.getContext("2d"),fighter);
+
+card.onclick=()=>{
+selected=fighter;
+document.querySelectorAll(".fighter-card").forEach(c=>c.classList.remove("selected"));
+card.classList.add("selected");
+$("startButton").disabled=false;
+
+$("startButton").textContent=
+mode==="fight"?"FIGHT "+fighter.name:
+mode==="rescue"?"RESCUE "+fighter.name:
+"ENTER STAGE "+stageProgress;
+
+sound("bell");
+};
 });
-show('select');
+
+showScreen("selection");
 }
 
-function confirmSelection(){if(!selected)return;startMatch(mode==='fight'?selected:CAPTORS[STARS.indexOf(selected)%3],mode,STARS.indexOf(selected))}
+function drawPortrait(g,d){
+g.fillStyle="#1b1324";
+g.fillRect(0,0,240,150);
+drawFighter(g,{d,x:0,y:0,dir:1,action:"idle",p:0},100,145,.58);
+}
 
-function openStages(){
-$('stageGrid').innerHTML='';
-STAGES.forEach((s,i)=>{
-let b=document.createElement('button');b.className='stage';let unlocked=i<=progress.stage;b.disabled=!unlocked;b.style.opacity=unlocked?'1':'.42';
-b.innerHTML=`<strong>STAGE ${i+1}: ${s[0]}</strong><small>${unlocked?'Opponent: '+s[2]:'🔒 Win the previous stage to unlock'}</small><small>${s[1]}</small>`;
-b.onclick=()=>{if(unlocked){mode='tournament';stageIndex=i;startMatch(makeStageOpponent(i),mode,i)}};
-$('stageGrid').append(b);
+function makeFighter(data,x,dir){
+return {
+d:data,x,y:0,dir,
+hp:100,energy:100,
+action:"idle",actionTime:0,
+cooldown:0,stun:0,
+vx:0,vy:0,
+walk:0,downTime:0,
+guard:false
+};
+}
+
+function beginGame(){
+if(!selected)return;
+
+let index=STARS.indexOf(selected);
+let opponent=selected;
+
+if(mode==="rescue")opponent=CAPTORS[index%3];
+if(mode==="championship")opponent=CAPTORS[(stageProgress-1)%3];
+
+player=makeFighter(HERO,-110,1);
+enemy=makeFighter(opponent,110,-1);
+
+round=1;
+time=60;
+elapsed=0;
+effects=[];
+blocking=false;
+
+$("playerName").textContent="YOU";
+$("enemyName").textContent=opponent.name;
+$("roundText").textContent="ROUND 1";
+$("timer").textContent="60";
+
+showScreen(null);
+state="fight";
+document.body.classList.add("playing");
+
+try{
+if(audio&&audio.state==="suspended")audio.resume();
+}catch(e){}
+
+try{
+if(document.documentElement.requestFullscreen &&
+!document.fullscreenElement){
+document.documentElement.requestFullscreen().catch(()=>{});
+}
+}catch(e){}
+
+sound("bell");
+
+let intro=mode==="rescue"?
+MISSIONS[index]:
+mode==="championship"?
+"CHAMPIONSHIP STAGE "+stageProgress:
+"YOU VS "+selected.name;
+
+announce("FIGHT NIGHT",intro,()=>{
+state="fight";
 });
-show('stages');
 }
 
-function makeStageOpponent(i){
-let s=STAGES[i],base=STARS[(i+1)%STARS.length];
-return{name:s[2],role:s[0],skin:base.skin,hair:base.hair,shorts:base.shorts,glove:base.glove,power:Math.min(99,Math.round(base.power*s[3]/1.25)),speed:Math.min(99,Math.round(base.speed*s[3]/1.25)),defense:Math.min(99,Math.round(base.defense*s[3]/1.25)),signature:'CHAMPION STRIKE',style:i%3===0?'fast':i%3===1?'guard':'heavy',height:base.height,beard:base.beard,afro:base.afro}
+function announce(title,sub,callback){
+let box=$("announcement");
+box.innerHTML=title+"<small>"+sub+"</small>";
+box.style.display="flex";
+setTimeout(()=>{
+box.style.display="none";
+if(callback)callback();
+},1800);
 }
 
-function fighter(data,side){return{d:data,side,x:side===1?-125:125,z:0,vx:0,vz:0,hp:100,st:100,energy:0,state:'idle',anim:0,attack:null,attackHit:false,cooldown:.2,aiWait:.4,dir:side===1?1:-1,knock:0,downCount:0,downTimer:0,stun:0,combo:0,walk:0,block:false}}
+function fighterMove(f,dx,dy,dt){
+if(f.action==="down"||f.action==="ko"||f.action==="stun")return;
 
-function startMatch(foe,which,index){
-mode=which;selected=which==='fight'?foe:(which==='rescue'?STARS[index]:selected);
-player=fighter(HERO,1);enemy=fighter(foe,-1);round=1;timeLeft=60;roundWins=[0,0];playing=false;paused=false;elapsed=0;particles=[];crowdHype=0;combo=0;fightStats={hits:0,blocks:0,knockdowns:0};entranceTimer=2.5;resize();
-$('playerName').textContent='YOU';$('enemyName').textContent=foe.name;
-$('bannerText').innerHTML=`${which==='rescue'?'RESCUE MISSION':'FIGHT NIGHT'}<small>${which==='rescue'?rescueStories[index]:`YOU VS ${foe.name} · ${foe.role||'Rival'}`}</small>`;
-$('banner').style.display='flex';show(null);
-setTimeout(()=>{if($('banner').style.display!=='none'){$('banner').style.display='none';playing=true;announce('FIGHT!')}},2500);
-}
+let speed=f.d.speed/85*145;
+if(f.action==="power")speed*=.45;
 
-function announce(t){$('toast').textContent=t;toastTimer=1.2}
+f.x+=dx*speed*dt;
+f.y+=dy*speed*.75*dt;
 
-function move(f,dx,dz,dt){
-if(f.state==='down'||f.state==='ko'||f.stun>0)return;
-let speed=118*(f.d.speed/82);if(f.state==='jab'||f.state==='power'||f.state==='special')speed*=.58;if(f.state==='block')speed*=.45;if(f.state==='dodge')speed*=1.5;
-let mag=Math.hypot(dx,dz);if(mag>1){dx/=mag;dz/=mag}
-if(mag>.08&&f.state==='idle')f.state='walk';if(mag<=.08&&f.state==='walk')f.state='idle';
-f.x+=dx*speed*dt;f.z+=dz*1.3*dt;f.walk=mag>0.1?Math.min(1,f.walk+dt*5):Math.max(0,f.walk-dt*5);
-f.x=Math.max(-255,Math.min(255,f.x));f.z=Math.max(-1,Math.min(1,f.z));
-}
+f.x=Math.max(-W*.36,Math.min(W*.36,f.x));
+f.y=Math.max(-65,Math.min(65,f.y));
 
-function doAttack(f,type){
-if(!playing||f.state==='down'||f.state==='ko'||f.stun>0||f.state==='jab'||f.state==='power'||f.state==='special'||f.state==='dodge')return;
-if(type==='special'){if(f.energy<100){if(f===player)announce('SPECIAL NOT READY');return}f.energy=0}
-let cost={jab:8,power:22,special:0,dodge:13}[type]||0;
-if(f.st<cost){if(f===player)announce('TOO TIRED');return}
-f.st-=cost;f.state=type;f.anim=0;f.attack=type;f.attackHit=false;f.block=false;f.cooldown=type==='jab'?.42:type==='power'?.82:1.05;
-if(type==='special'&&f===player)announce(selected?.signature||'HAYMAKER');
-}
-
-function setBlock(on){
-blockHeld=on;
-if(player&&player.state!=='down'&&player.state!=='ko'&&player.stun<=0){
-if(on&&['idle','walk','block'].includes(player.state)){player.state='block';player.block=true}
-else if(!on&&player.state==='block'){player.state='idle';player.block=false}
+if(Math.abs(dx)+Math.abs(dy)>.1){
+f.walk+=dt*9;
 }
 }
 
-function dodge(f,dx){
-if(!playing||f.state==='down'||f.state==='ko'||f.st<13)return;
-f.st-=13;f.state='dodge';f.anim=0;f.attack=null;f.vx=dx*260;f.z=Math.max(-1,Math.min(1,f.z+(Math.random()-.5)*.5));
+function attack(f,type){
+if(state!=="fight")return;
+if(f.action==="down"||f.action==="ko"||f.action==="stun")return;
+if(f.cooldown>0)return;
+
+if(type==="special"&&f.energy<100)return;
+
+if(type==="special"){
+f.energy=0;
+f.action="special";
+f.actionTime=.75;
+f.cooldown=1;
+effects.push({text:f.d.signature||"SPECIAL MOVE",x:f.x,y:floor-220,life:1});
+sound("bell");
+return;
 }
 
-function resolveHit(a,b,type){
-let dist=Math.abs(a.x-b.x),depth=Math.abs(a.z-b.z);if(dist>125||depth>.48)return;
-if(b.state==='dodge'&&b.anim<.82){announce('MISS!');crowdHype+=2;return}
-let base=type==='jab'?7:type==='power'?16:25;
-let damage=base*(a.d.power/82)*(0.9+Math.random()*.2);
-let blocked=b.state==='block'&&b.st>0;
-if(blocked){damage*=Math.max(.18,.38-b.d.defense/400);b.st=Math.max(0,b.st-11);fightStats.blocks++;announce('BLOCKED!')}
-else{
-b.hp=Math.max(0,b.hp-damage);b.stun=type==='jab'?.18:.42;b.vx=(b.x-a.x>=0?1:-1)*(type==='jab'?110:type==='power'?240:330);b.state='hit';b.anim=0;shake=type==='jab'?4:11;fightStats.hits++;combo++;comboTimer=2;crowdHype=Math.min(100,crowdHype+12);a.energy=Math.min(100,a.energy+(type==='jab'?12:22));
-if(type!=='jab'&&(b.hp<48||Math.random()<.24)){knockDown(b)}
-if(b.hp<=0){b.state='ko';b.downTimer=0;announce('KNOCKOUT!')}
+if(type==="jab"){
+f.action="jab";
+f.actionTime=.30;
+f.cooldown=.35;
+f.energy=Math.max(0,f.energy-5);
+}else if(type==="power"){
+f.action="power";
+f.actionTime=.65;
+f.cooldown=.85;
+f.energy=Math.max(0,f.energy-18);
+}else if(type==="dodge"){
+f.action="dodge";
+f.actionTime=.4;
+f.cooldown=.55;
+f.x-=f.dir*35;
+return;
 }
-a.energy=Math.min(100,a.energy+(blocked?4:0));
-}
-
-function knockDown(f){if(f.state==='ko')return;f.state='down';f.downTimer=0;f.downCount++;f.vx*=1.2;fightStats.knockdowns++;$('count').style.display='block';announce('KNOCKDOWN!')}
-
-function updateFighter(f,dt){
-f.anim+=dt;f.cooldown=Math.max(0,f.cooldown-dt);f.stun=Math.max(0,f.stun-dt);f.st=Math.min(100,f.st+(f.state==='block'?5:f.state==='idle'?17:10)*dt);f.energy=Math.min(100,f.energy+dt*(f===player?1.8:2.2));f.x+=f.vx*dt;f.vx*=Math.pow(.025,dt);
-if(f.state==='down'||f.state==='ko'){f.downTimer+=dt;return}
-if(f.state==='hit'){if(f.anim>.34){f.state='idle';f.anim=0}return}
-if(['jab','power','special'].includes(f.state)){
-let hitAt=f.state==='jab'?.17:f.state==='power'?.36:.42,duration=f.state==='jab'?.38:f.state==='power'?.72:.88;
-if(!f.attackHit&&f.anim>=hitAt){f.attackHit=true;resolveHit(f,f===player?enemy:player,f.attack)}
-if(f.anim>=duration){f.state='idle';f.attack=null;f.anim=0}return
-}
-if(f.state==='dodge'){if(f.anim>.38){f.state='idle';f.anim=0}return}
-if(f.state==='block'&&!f.block){f.state='idle'}
 }
 
-function updateAI(dt){
-if(enemy.state==='down'||enemy.state==='ko'||enemy.stun>0)return;
-let dx=player.x-enemy.x,dz=player.z-enemy.z,dist=Math.abs(dx),difficulty=mode==='tournament'?1+stageIndex*.07:mode==='rescue'?1.08:1;
-let low=enemy.hp<38,playerAttacking=['jab','power','special'].includes(player.state);
-let approach=dist>104?Math.sign(dx):dist<72?-Math.sign(dx):0;
-let lateral=Math.abs(dz)>.2?Math.sign(dz)*.45:Math.sin(elapsed*1.7)*.22;
-let retreat=low&&player.hp>enemy.hp?.5:0;
-move(enemy,approach*(1-retreat),lateral,dt);
-enemy.dir=dx>=0?1:-1;
-if((enemy.state!=='idle'&&enemy.state!=='walk')||enemy.cooldown>0)return;
-enemy.aiWait-=dt;if(enemy.aiWait>0)return;
-enemy.aiWait=(.45+Math.random()*.55)/difficulty;
-let close=dist<145&&Math.abs(dz)<.55;
-if(playerAttacking&&close&&Math.random()<.32*difficulty){
-if(enemy.st>18&&Math.random()<.55)dodge(enemy,-Math.sign(dx));
-else{enemy.state='block';enemy.block=true;setTimeout(()=>{if(enemy&&enemy.state==='block'){enemy.state='idle';enemy.block=false}},450)}
-return
+function hitCheck(a,b,type){
+let reach=type==="jab"?105:type==="power"?135:150;
+if(Math.abs(a.x-b.x)>reach)return false;
+if(Math.abs(a.y-b.y)>65)return false;
+
+if(b.action==="dodge"&&b.actionTime>.12){
+effects.push({text:"MISS!",x:b.x,y:floor-220,life:.7});
+sound("miss");
+return false;
 }
-if(close){
-let r=Math.random();
-if(enemy.energy>=100&&r<.18*difficulty)doAttack(enemy,'special');
-else if(r<(.35+(low?.2:0)))doAttack(enemy,'power');
-else if(r<.86)doAttack(enemy,'jab');
-else{enemy.state='block';enemy.block=true;setTimeout(()=>{if(enemy&&enemy.state==='block'){enemy.state='idle';enemy.block=false}},550)}
-}else if(dist<210&&Math.random()<.2)doAttack(enemy,'jab');
+
+let damage=type==="jab"?6:type==="power"?14:24;
+damage*=a.d.power/83;
+
+if(b.action==="block"){
+damage*=.22;
+effects.push({text:"BLOCKED!",x:b.x,y:floor-230,life:.7});
+}else{
+b.action="stun";
+b.actionTime=.35;
+b.stun=.35;
+b.vx=b.dir*-170;
+effects.push({text:type==="special"?"SUPER HIT!":"BOOM!",x:b.x,y:floor-240,life:.8});
+sound("punch");
+}
+
+b.hp=Math.max(0,b.hp-damage);
+a.energy=Math.min(100,a.energy+(type==="power"?20:10));
+
+if(b.hp<=0){
+b.action="ko";
+b.actionTime=0;
+b.downTime=0;
+sound("punch");
+effects.push({text:"KNOCKOUT!",x:b.x,y:floor-260,life:2});
+}
 }
 
 function update(dt){
-elapsed+=dt;if(!playing)return;if(entranceTimer>0){entranceTimer-=dt;return}
-updateFighter(player,dt);updateFighter(enemy,dt);
-if(player.state!=='down'&&player.state!=='ko'){
-let dx=joyX||((keys.arrowright||keys.d)?1:0)-((keys.arrowleft||keys.a)?1:0);
-let dz=joyY||((keys.arrowdown||keys.s)?1:0)-((keys.arrowup||keys.w)?1:0);
-if(dx||dz)move(player,dx,dz,dt);
-else if(player.state==='idle'||player.state==='walk'){player.state='idle';player.walk=0}
-if(blockHeld&&player.state==='idle'){player.state='block';player.block=true}
+if(state!=="fight")return;
+
+elapsed+=dt;
+crowdPhase+=dt;
+
+for(let f of [player,enemy]){
+f.cooldown=Math.max(0,f.cooldown-dt);
+f.energy=Math.min(100,f.energy+9*dt);
+
+if(f.actionTime>0){
+f.actionTime-=dt;
+
+if(f.action==="jab"&&f.actionTime<.18&&f.actionTime>0){
+if(!f.hitDone){
+f.hitDone=true;
+hitCheck(f,f===player?enemy:player,"jab");
 }
-updateAI(dt);player.dir=player.x<enemy.x?1:-1;enemy.dir=-player.dir;
-let sep=enemy.x-player.x;if(Math.abs(sep)<48){let push=(48-Math.abs(sep))*.5;player.x-=Math.sign(sep)*push;enemy.x+=Math.sign(sep)*push}
-timeLeft-=dt;if(timeLeft<=0){endRound()}
-if(player.state==='down'||player.state==='ko'){
-let n=Math.min(10,Math.floor(player.downTimer)+1);$('count').textContent=n;
-if(player.state==='down'&&player.downTimer>2.6){player.state='idle';player.hp=Math.max(1,player.hp);player.st=45;$('count').style.display='none';announce('BACK ON YOUR FEET!')}
-if(player.state==='ko'&&player.downTimer>3){$('count').style.display='none';finish(false,'knockout');return}
 }
-if(enemy.state==='down'||enemy.state==='ko'){
-let n=Math.min(10,Math.floor(enemy.downTimer)+1);$('count').textContent=n;
-if(enemy.state==='down'&&enemy.downTimer>2.6){enemy.state='idle';enemy.st=45;$('count').style.display='none';announce('THEY ARE BACK UP!')}
-if(enemy.state==='ko'&&enemy.downTimer>3){$('count').style.display='none';finish(true,'knockout');return}
+if(f.action==="power"&&f.actionTime<.36&&f.actionTime>0){
+if(!f.hitDone){
+f.hitDone=true;
+hitCheck(f,f===player?enemy:player,"power");
 }
-if(timeLeft<=0)timeLeft=0;updateHud();
-if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').textContent=''}
-if(comboTimer>0){comboTimer-=dt;if(comboTimer<=0)combo=0}
+}
+if(f.action==="special"&&f.actionTime<.40&&f.actionTime>0){
+if(!f.hitDone){
+f.hitDone=true;
+hitCheck(f,f===player?enemy:player,"special");
+}
+}
+if(f.actionTime<=0){
+if(f.action==="ko"){
+f.downTime+=dt;
+}else{
+f.action="idle";
+f.hitDone=false;
+}
+}
+}else if(f.action==="ko"){
+f.downTime+=dt;
+}
+
+if(f.action==="stun"){
+f.vx*=Math.pow(.03,dt);
+f.x+=f.vx*dt;
+if(f.stun>0)f.stun-=dt;
+if(f.stun<=0){f.action="idle";f.hitDone=false;}
+}
+
+if(f.action!=="ko"){
+f.x=Math.max(-W*.36,Math.min(W*.36,f.x));
+}
+}
+
+if(player.action!=="ko"){
+fighterMove(player,joystick.x,joystick.y,dt);
+}
+
+if(enemy.action!=="ko"){
+let distance=player.x-enemy.x;
+let ad=Math.abs(distance);
+let vertical=player.y-enemy.y;
+
+if(enemy.action==="idle"||enemy.action==="block"){
+let direction=ad>115?Math.sign(distance):ad<85?-Math.sign(distance):0;
+let retreat=enemy.hp<30&&Math.random()<.01?-Math.sign(distance):0;
+
+fighterMove(enemy,direction*.75+retreat,Math.sign(vertical)*.4,dt);
+
+if(enemy.action==="idle"&&enemy.cooldown<=0&&ad<155){
+let chance=Math.random();
+if(chance<.38){
+attack(enemy,"jab");
+}else if(chance<.68){
+attack(enemy,"power");
+}else if(chance<.85){
+enemy.action="block";
+enemy.actionTime=.45;
+}
+}
+}
+
+if(enemy.action==="block"&&enemy.actionTime<=0){
+enemy.action="idle";
+}
+}
+
+if(player.action==="block"&&player.actionTime<=0){
+player.action="idle";
+}
+
+let dx=enemy.x-player.x;
+if(Math.abs(dx)<55){
+let push=(55-Math.abs(dx))*.5;
+player.x-=Math.sign(dx)*push;
+enemy.x+=Math.sign(dx)*push;
+}
+
+player.dir=player.x<enemy.x?1:-1;
+enemy.dir=-player.dir;
+
+time-=dt;
+
+if(time<=0){
+if(round<3){
+round++;
+time=60;
+player.hp=Math.min(100,player.hp+12);
+enemy.hp=Math.min(100,enemy.hp+12);
+player.x=-110;
+enemy.x=110;
+announce("ROUND "+round,"THE FIGHT CONTINUES",()=>state="fight");
+$("roundText").textContent="ROUND "+round;
+}else{
+finish(player.hp>=enemy.hp,"DECISION");
+}
+}
+
+if(player.action==="ko"&&player.downTime>2.8){
+finish(false,"KNOCKOUT");
+}
+if(enemy.action==="ko"&&enemy.downTime>2.8){
+finish(true,"KNOCKOUT");
+}
+
+effects.forEach(e=>{e.life-=dt;e.y-=35*dt;});
+effects=effects.filter(e=>e.life>0);
+
+updateHud();
 }
 
 function updateHud(){
-$('playerHp').style.width=player.hp+'%';$('enemyHp').style.width=enemy.hp+'%';
-$('playerSt').style.width=player.st+'%';$('enemySt').style.width=enemy.st+'%';
-$('timer').textContent=Math.ceil(timeLeft);$('roundText').textContent=`ROUND ${round} / 3`;
-$('special').style.opacity=player.energy>=100?'1':'.45';
-$('special').textContent=player.energy>=100?'SPECIAL READY':'SPECIAL '+Math.floor(player.energy)+'%';
+$("playerHealth").style.width=player.hp+"%";
+$("enemyHealth").style.width=enemy.hp+"%";
+$("playerEnergy").style.width=player.energy+"%";
+$("enemyEnergy").style.width=enemy.energy+"%";
+$("timer").textContent=Math.ceil(Math.max(0,time));
+$("special").disabled=player.energy<100;
 }
 
-function endRound(){
-playing=false;let p=player.hp+player.st*.12,e=enemy.hp+enemy.st*.12;
-if(p>=e)roundWins[0]++;else roundWins[1]++;
-if(round<3){
-round++;timeLeft=60;
-[player,enemy].forEach(f=>{f.hp=Math.min(100,f.hp+8);f.st=100;f.x=f.side===1?-125:125;f.z=0;f.state='idle';f.block=false;f.downTimer=0});
-$('bannerText').innerHTML=`ROUND ${round}<small>${roundWins[0]>roundWins[1]?'You lead on points.':roundWins[0]<roundWins[1]?'Your opponent leads.':'The fight is even.'}</small>`;
-$('banner').style.display='flex';
-setTimeout(()=>{$('banner').style.display='none';playing=true;announce('FIGHT!')},1500);
-}else finish(roundWins[0]>=roundWins[1],'decision');
-}
+function finish(won,method){
+if(state!=="fight")return;
+state="result";
+document.body.classList.remove("playing");
 
-function finish(won,how){
-playing=false;blockHeld=false;$('count').style.display='none';$('banner').style.display='none';
+if(won)records.wins++;
+else records.losses++;
+
+let index=STARS.indexOf(selected);
+let message="";
+
+if(mode==="rescue"){
 if(won){
-progress.wins++;let reward=mode==='tournament'?100+stageIndex*25:mode==='rescue'?75:35;
-progress.coins+=reward;
-if(mode==='rescue'&&selected&&!progress.rescued.includes(selected.name))progress.rescued.push(selected.name);
-if(mode==='tournament'){progress.stage=Math.max(progress.stage,Math.min(9,stageIndex+1));if(stageIndex===9)progress.achievements.push('Champion')}
-if(progress.wins===1)progress.achievements.push('First Victory');save();
+if(!rescues.includes(selected.name))rescues.push(selected.name);
+message=selected.name+" HAS BEEN RESCUED!";
+}else{
+message=selected.name+" IS STILL CAPTIVE. TRY AGAIN!";
 }
-updateRecord();
+}
+
+if(mode==="championship"&&won){
+stageProgress=Math.min(10,stageProgress+1);
+message="STAGE "+(stageProgress-1)+" COMPLETED!";
+if(stageProgress>10)message="YOU ARE THE CHAMPION!";
+}
+
+saveProgress();
+sound(won?"cheer":"punch");
+
 setTimeout(()=>{
-let headline=won?'VICTORY!':'DEFEAT';
-let detail=won?(mode==='rescue'?`${selected.name} has been rescued. Your victory has consequences — the mission is complete.`:mode==='tournament'?`You defeated ${enemy.d.name}. ${stageIndex===9?'YOU ARE THE CHAMPION!':'The next championship stage is unlocked.'}`:`You defeated ${enemy.d.name}. The crowd is on its feet!`):`${enemy.d.name} won by ${how}. Train, recover and come back for the rematch.`;
-$('resultContent').innerHTML=`<div class="kicker">${mode==='tournament'?'Championship road':mode==='rescue'?'Rescue mission':'Fight night'}</div><h1>${headline}</h1><p>${detail}</p><div class="resultStats"><div>Coins earned<br><strong>${won?(mode==='tournament'?100+stageIndex*25:mode==='rescue'?75:35):0}</strong></div><div>Clean hits<br><strong>${fightStats.hits}</strong></div><div>Knockdowns<br><strong>${fightStats.knockdowns}</strong></div><div>Blocks<br><strong>${fightStats.blocks}</strong></div></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="rematch()">REMATCH</button><button class="btn alt" onclick="mode==='tournament'?openStages():openSelection(mode)">CHOOSE FIGHT</button><button class="btn red" onclick="toMenu()">MAIN MENU</button></div>`;
-show('result');
-},900);
+let title=won?"VICTORY!":"DEFEAT!";
+let content=$("resultContent");
+
+content.innerHTML=`
+<div class="tag">FIGHT NIGHT RESULTS</div>
+<h1>${title}</h1>
+<h2>${method}</h2>
+<p>${message|| (won?"You won the fight!":"Your opponent won this time.")}</p>
+<p>Wins: ${records.wins} &nbsp; Losses: ${records.losses}</p>
+<button class="btn" onclick="rematch()">REMATCH</button>
+<button class="btn secondary" onclick="openSelection(mode)">CHOOSE FIGHT</button>
+<button class="btn secondary" onclick="showScreen('home')">MAIN MENU</button>
+`;
+showScreen("result");
+},500);
 }
 
-function rematch(){if(mode==='tournament')startMatch(makeStageOpponent(stageIndex),mode,stageIndex);else if(mode==='rescue')startMatch(CAPTORS[STARS.indexOf(selected)%3],mode,STARS.indexOf(selected));else startMatch(selected,'fight',STARS.indexOf(selected))}
-function quitFight(){playing=false;toMenu()}
-function toMenu(){playing=false;$('banner').style.display='none';$('count').style.display='none';show('home');updateRecord()}
-
-function drawPortrait(g,d){
-g.clearRect(0,0,240,190);let gr=g.createLinearGradient(0,0,0,190);
-gr.addColorStop(0,d.shorts);gr.addColorStop(1,'#09070e');g.fillStyle=gr;g.fillRect(0,0,240,190);
-g.fillStyle='#ffffff18';for(let i=0;i<5;i++)g.fillRect(i*55,0,18,190);
-drawPerson(g,d,120,178,0.72,1);
+function rematch(){
+beginGame();
 }
 
-function drawPerson(g,d,x,y,scale,dir,state='idle',anim=0){
-g.save();g.translate(x,y);g.scale(scale*dir,scale);
-let bob=state==='walk'?Math.sin(anim*12)*4:Math.sin(anim*5)*1.5;
-g.fillStyle='#0008';g.beginPath();g.ellipse(0,0,38,7,0,0,7);g.fill();g.translate(0,bob);
-let skin=d.skin||'#b07850',hair=d.hair||'#24151d',glove=d.glove||'#d32f2f';
-function limb(points,width,color){
-g.beginPath();g.moveTo(points[0][0],points[0][1]);
+function quitGame(){
+if(confirm("Leave this fight?")){
+state="menu";
+document.body.classList.remove("playing");
+showScreen("home");
+}
+}
+
+function showRecords(){
+alert(
+"YOUR FIGHT RECORD\n\n"+
+"Victories: "+records.wins+
+"\nDefeats: "+records.losses+
+"\n\nRescued celebrities:\n"+
+(rescues.length?rescues.join(", "):"No rescues yet")+
+"\n\nChampionship stage: "+Math.min(stageProgress,10)+"/10"
+);
+}
+
+/* --------------------------------
+   CHARACTER DRAWING
+-------------------------------- */
+
+function limb(g,points,width,color){
+g.beginPath();
+g.moveTo(points[0][0],points[0][1]);
 for(let i=1;i<points.length;i++)g.lineTo(points[i][0],points[i][1]);
-g.lineCap='round';g.lineJoin='round';g.strokeStyle='#0009';g.lineWidth=width+3;g.stroke();g.strokeStyle=color;g.lineWidth=width;g.stroke();
+g.lineCap="round";
+g.lineJoin="round";
+g.strokeStyle="#26160f";
+g.lineWidth=width+4;
+g.stroke();
+g.strokeStyle=color;
+g.lineWidth=width;
+g.stroke();
 }
-let legSwing=state==='walk'?Math.sin(anim*12)*13:0;
-limb([[-12,-65],[-14+legSwing,-32],[-17+legSwing,-7]],15,skin);
-limb([[12,-65],[14-legSwing,-32],[17-legSwing,-7]],15,skin);
-g.fillStyle='#16121b';g.beginPath();g.roundRect(-28+legSwing,-10,24,12,5);g.roundRect(5-legSwing,-10,24,12,5);g.fill();
-g.fillStyle=d.shorts||'#1768c5';g.beginPath();g.moveTo(-21,-112);g.lineTo(21,-112);g.lineTo(25,-66);g.lineTo(2,-70);g.lineTo(-25,-66);g.closePath();g.fill();
-g.fillStyle='#f4e8d6';g.fillRect(-22,-111,44,5);
-g.fillStyle=skin;g.beginPath();g.roundRect(-19,-166,38,57,13);g.fill();
-g.strokeStyle='#0004';g.lineWidth=2;g.beginPath();g.moveTo(-9,-157);g.lineTo(-4,-116);g.moveTo(9,-157);g.lineTo(4,-116);g.stroke();
-g.fillStyle=skin;g.fillRect(-7,-181,14,19);
-let guard=state==='block',punch=state==='jab'||state==='power'||state==='special',dodgeState=state==='dodge';
-let armY=guard?-184:-164;
-let leadX=guard?29:punch?55:31,backX=guard?8:state==='power'&&anim<.35?-15:24;
-limb([[-15,-158],[-25,-140],[-30,-122]],13,skin);
-limb([[15,-158],[backX,-170],[leadX,armY]],13,skin);
-function gloveAt(x,y){
-let gg=g.createRadialGradient(x-5,y-6,2,x,y,16);
-gg.addColorStop(0,'#fff');gg.addColorStop(.25,glove);gg.addColorStop(1,'#54121d');
-g.fillStyle=gg;g.beginPath();g.ellipse(x,y,15,13,-.15,0,7);g.fill();
-g.fillStyle='#eee';g.fillRect(x-12,y+5,12,5);
+
+function drawFighter(g,f,x,y,scale){
+let d=f.d;
+let a=f.action||"idle";
+let t=elapsed*8+f.x*.03;
+let walk=Math.sin(f.walk*1.5)*8;
+let lean=0;
+let offset=0;
+
+if(a==="dodge"){offset=-22;lean=-.25;}
+if(a==="stun"){offset=-12;lean=-.16;}
+if(a==="jab")lean=.08;
+if(a==="power"||a==="special")lean=.16;
+if(a==="ko"){lean=1.2;}
+
+g.save();
+g.translate(x,y);
+g.scale(f.dir*scale,scale);
+
+g.fillStyle="#0008";
+g.beginPath();
+g.ellipse(0,0,54,10,0,0,Math.PI*2);
+g.fill();
+
+g.translate(offset,0);
+g.rotate(lean);
+
+/* LEGS */
+let step=a==="idle"?Math.sin(t)*2:walk;
+
+limb(g,[[-13,-104],[-20+step,-55],[ -24+step,-10]],20,d.skin);
+limb(g,[[13,-104],[20-step,-55],[24-step,-10]],20,d.skin);
+
+/* SHOES */
+g.fillStyle="#151515";
+g.beginPath();
+g.roundRect(-42,-12,43,20,8);
+g.fill();
+g.beginPath();
+g.roundRect(10,-12,43,20,8);
+g.fill();
+
+g.fillStyle="#f0e9e0";
+g.fillRect(-40,-15,25,5);
+g.fillRect(12,-15,25,5);
+
+/* SHORTS */
+g.fillStyle=d.shorts;
+g.beginPath();
+g.moveTo(-27,-143);
+g.lineTo(27,-143);
+g.lineTo(31,-101);
+g.lineTo(5,-105);
+g.lineTo(0,-92);
+g.lineTo(-7,-105);
+g.lineTo(-32,-101);
+g.closePath();
+g.fill();
+
+g.strokeStyle="#ffffff55";
+g.lineWidth=3;
+g.strokeRect(-23,-139,46,3);
+
+/* BODY / TORSO */
+let body=g.createLinearGradient(-35,0,35,0);
+body.addColorStop(0,"#4d281a");
+body.addColorStop(.3,d.skin);
+body.addColorStop(1,"#402218");
+
+g.fillStyle=body;
+g.beginPath();
+g.moveTo(-24,-145);
+g.quadraticCurveTo(-37,-179,-30,-199);
+g.quadraticCurveTo(0,-213,30,-199);
+g.quadraticCurveTo(37,-179,24,-145);
+g.closePath();
+g.fill();
+
+g.strokeStyle="#542f20";
+g.lineWidth=3;
+g.beginPath();
+g.moveTo(0,-194);
+g.lineTo(0,-151);
+g.moveTo(-17,-174);
+g.quadraticCurveTo(0,-165,17,-174);
+g.moveTo(-15,-161);
+g.lineTo(15,-161);
+g.stroke();
+
+/* NECK */
+g.fillStyle=d.skin;
+g.fillRect(-9,-216,19,22);
+
+/* HEAD */
+let headY=-230;
+g.fillStyle=d.skin;
+g.beginPath();
+g.ellipse(0,headY,21,25,0,0,Math.PI*2);
+g.fill();
+
+/* HAIR */
+g.fillStyle=d.hair;
+
+if(d.style==="afro"){
+g.beginPath();
+g.arc(0,headY-10,26,Math.PI,Math.PI*2);
+g.fill();
+g.beginPath();
+g.arc(-16,headY-4,10,0,Math.PI*2);
+g.arc(16,headY-4,10,0,Math.PI*2);
+g.fill();
 }
-gloveAt(-30,-122);gloveAt(leadX,armY);
-let lean=dodgeState?Math.sin(anim*8)*-.15:state==='hit'?.13:0;
-g.translate(0,-184);g.rotate(lean);g.translate(0,184);
-g.fillStyle=skin;g.beginPath();g.ellipse(0,-195,17,21,0,0,7);g.fill();
-g.fillStyle=hair;
-if(d.afro){g.beginPath();g.arc(-2,-205,23,0,7);g.fill()}
-else{g.beginPath();g.ellipse(-2,-207,18,12,0,Math.PI,Math.PI*2);g.fill()}
-if(d.beard){g.beginPath();g.ellipse(5,-185,11,8,0,0,Math.PI);g.fill()}
-g.fillStyle='#fff';g.beginPath();g.ellipse(8,-197,4,2,0,0,7);g.fill();
-g.fillStyle='#20151a';g.beginPath();g.arc(9,-197,1.8,0,7);g.fill();
-g.strokeStyle='#492b25';g.lineWidth=2;g.beginPath();g.moveTo(7,-185);g.lineTo(12,-184);g.stroke();
+else if(d.style==="long"){
+g.beginPath();
+g.moveTo(-20,headY-12);
+g.quadraticCurveTo(-30,headY+20,-23,headY+52);
+g.lineTo(-9,headY+38);
+g.lineTo(-12,headY-5);
+g.fill();
+g.beginPath();
+g.arc(0,headY-9,21,Math.PI,Math.PI*2);
+g.fill();
+}
+else if(d.style==="bun"){
+g.beginPath();
+g.arc(10,headY-27,11,0,Math.PI*2);
+g.arc(0,headY-9,21,Math.PI,Math.PI*2);
+g.fill();
+}
+else if(d.style==="mohawk"){
+g.beginPath();
+g.moveTo(-13,headY-12);
+g.lineTo(-4,headY-40);
+g.lineTo(5,headY-19);
+g.lineTo(14,headY-12);
+g.fill();
+}
+else if(d.style==="short"){
+g.beginPath();
+g.ellipse(0,headY-13,21,14,0,Math.PI,Math.PI*2);
+g.fill();
+}
+
+/* EARS */
+g.fillStyle=d.skin;
+g.beginPath();
+g.arc(-20,headY,5,0,Math.PI*2);
+g.arc(20,headY,5,0,Math.PI*2);
+g.fill();
+
+/* FACE */
+g.fillStyle="#fff";
+g.beginPath();
+g.ellipse(8,headY-3,5,3.5,0,0,Math.PI*2);
+g.fill();
+
+g.fillStyle="#17100d";
+g.beginPath();
+g.arc(10,headY-3,2,0,Math.PI*2);
+g.fill();
+
+g.strokeStyle="#29160f";
+g.lineWidth=2.5;
+g.beginPath();
+g.moveTo(3,headY-11);
+g.lineTo(14,headY-12);
+g.moveTo(7,headY+10);
+g.quadraticCurveTo(12,headY+13,17,headY+9);
+g.stroke();
+
+if(d.beard){
+g.fillStyle=d.hair;
+g.beginPath();
+g.moveTo(-8,headY+8);
+g.quadraticCurveTo(4,headY+25,19,headY+8);
+g.quadraticCurveTo(15,headY+29,1,headY+25);
+g.fill();
+}
+
+/* ARMS AND GLOVES */
+let front=[38,-183];
+let back=[-32,-174];
+
+if(a==="jab")front=[80,-194];
+if(a==="power"||a==="special")front=[65,-196];
+if(a==="block"){front=[24,-220];back=[-5,-220];}
+if(a==="dodge"){front=[20,-190];back=[-25,-188];}
+if(a==="stun"||a==="ko"){front=[45,-164];back=[-30,-160];}
+if(a==="win"){front=[50,-260];back=[-35,-260];}
+
+limb(g,[[20,-192],[front[0]*.5,-183],front],16,d.skin);
+limb(g,[[-20,-192],[back[0]*.5,-180],back],16,d.skin);
+
+function glove(x,y){
+let grad=g.createRadialGradient(x-5,y-7,2,x,y,19);
+grad.addColorStop(0,"#fff2");
+grad.addColorStop(.4,d.glove);
+grad.addColorStop(1,"#280b16");
+
+g.fillStyle=grad;
+g.beginPath();
+g.ellipse(x,y,20,17,-.2,0,Math.PI*2);
+g.fill();
+
+g.fillStyle="#f2eee7";
+g.fillRect(x-17,y+10,15,7);
+}
+
+glove(back[0],back[1]);
+glove(front[0],front[1]);
+
 g.restore();
 }
 
-const canvas=$('game'),ctx=canvas.getContext('2d');let W=innerWidth,H=innerHeight,dpr=1;
-function resize(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;canvas.style.width=W+'px';canvas.style.height=H+'px'}
+/* --------------------------------
+   STADIUM BACKGROUND
+-------------------------------- */
 
-function drawRing(){
-let g=ctx;let grad=g.createLinearGradient(0,0,0,H);
-grad.addColorStop(0,'#210d1a');grad.addColorStop(.58,'#100b17');grad.addColorStop(1,'#050409');
-g.fillStyle=grad;g.fillRect(0,0,W,H);
-for(let i=0;i<90;i++){let x=(i*97%W),y=H*.22+(i*43%(H*.25));g.fillStyle=i%3===0?'#f2c14e55':'#ffffff35';g.fillRect(x,y,3,3)}
-let floorY=H*.77,ringW=Math.min(W*.9,850);
-g.fillStyle='#16121b';g.beginPath();g.moveTo(W/2-ringW*.55,floorY-80);g.lineTo(W/2+ringW*.55,floorY-80);g.lineTo(W/2+ringW*.75,H+20);g.lineTo(W/2-ringW*.75,H+20);g.closePath();g.fill();
-for(let i=0;i<3;i++){g.strokeStyle=['#c8102e','#f6efe2','#1768c5'][i];g.lineWidth=4;g.beginPath();g.moveTo(W*.07,floorY-40-i*23);g.lineTo(W*.93,floorY-40-i*23);g.stroke()}
-g.strokeStyle='#d5b66a';g.lineWidth=3;g.strokeRect(W*.07,floorY-85,W*.86,85);
-g.fillStyle='#ffffff15';g.fillRect(W*.08,floorY-82,W*.84,80);
-g.fillStyle='#f2c14e';g.font='bold 12px Anton';g.textAlign='center';
-g.fillText(mode==='tournament'?'CHAMPIONSHIP ARENA':mode==='rescue'?'RESCUE FIGHT':'FIGHT NIGHT',W/2,H*.16);
+function drawBackground(){
+let grad=ctx.createLinearGradient(0,0,0,H);
+grad.addColorStop(0,"#100b20");
+grad.addColorStop(.55,"#24142f");
+grad.addColorStop(1,"#080710");
+
+ctx.fillStyle=grad;
+ctx.fillRect(0,0,W,H);
+
+/* LIGHT BEAMS */
+for(let i=0;i<2;i++){
+let x=W*(i===0?.22:.78);
+let beam=ctx.createLinearGradient(x,0,x,H*.75);
+beam.addColorStop(0,"#fff2");
+beam.addColorStop(1,"#fff0");
+
+ctx.fillStyle=beam;
+ctx.beginPath();
+ctx.moveTo(x-20,0);
+ctx.lineTo(x+20,0);
+ctx.lineTo(x+W*.36,H*.75);
+ctx.lineTo(x-W*.36,H*.75);
+ctx.fill();
 }
 
-function render(){
-ctx.setTransform(dpr,0,0,dpr,0,0);drawRing();
-if(player&&enemy&&document.body.classList.contains('fighting')){
-let floorY=H*.77,scale=Math.min(1.05,H/680);
-if(shake>0){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake=Math.max(0,shake-.7)}
-let arr=[player,enemy].sort((a,b)=>a.z-b.z);
-for(let f of arr){
-let x=W/2+f.x*scale*.72,y=floorY+f.z*20*scale;
-ctx.save();
-if(f.state==='down'||f.state==='ko'){ctx.translate(x,y);ctx.rotate(-1.2);drawPerson(ctx,f.d,0,0,scale*.82,f.dir,f.state,f.anim)}
-else drawPerson(ctx,f.d,x,y,scale*(1+f.z*.04),f.dir,f.state,f.anim);
-ctx.restore();
+/* STADIUM CROWD */
+for(let row=0;row<5;row++){
+for(let x=-10;x<W+20;x+=29){
+let y=H*.57+row*25;
+let colors=["#51414e","#465b46","#5a493b","#474759","#684a5b"];
+ctx.fillStyle=colors[(Math.floor(x/29)+row*3+Math.floor(crowdPhase))%colors.length];
+
+ctx.beginPath();
+ctx.arc(x+Math.sin(x)*2,y,11,0,Math.PI*2);
+ctx.fill();
+
+ctx.beginPath();
+ctx.ellipse(x,y+18,15,11,0,Math.PI,Math.PI*2);
+ctx.fill();
 }
-ctx.textAlign='center';ctx.font='bold 13px Anton';ctx.fillStyle='#fff';
-ctx.fillText('HYPE '+Math.floor(crowdHype)+'%',W/2,H*.25);
-if(combo>=2&&comboTimer>0){ctx.font='26px Anton';ctx.fillStyle='#f2c14e';ctx.fillText(combo+' HIT COMBO!',W/2,H*.31)}
-}
-requestAnimationFrame(render);
 }
 
-function frame(now){let dt=Math.min(.04,(now-last)/1000||0);last=now;update(dt);requestAnimationFrame(frame)}
+/* RING FLOOR */
+let ring=ctx.createLinearGradient(0,floor-30,0,H);
+ring.addColorStop(0,"#267a94");
+ring.addColorStop(1,"#08415b");
 
-function bindHold(id,down,up){
-let b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);down()});
-['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,up));
-}
-bindHold('jab',()=>doAttack(player,'jab'),()=>{});
-bindHold('power',()=>doAttack(player,'power'),()=>{});
-bindHold('dodge',()=>dodge(player,-player.dir),()=>{});
-bindHold('block',()=>setBlock(true),()=>setBlock(false));
-bindHold('special',()=>doAttack(player,'special'),()=>{});
+ctx.fillStyle=ring;
+ctx.fillRect(0,floor-35,W,H-floor+35);
 
-let joy=$('joy'),knob=$('knob'),joyId=null;
-function joyMove(e){
-let r=joy.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,m=r.width*.36,d=Math.hypot(x,y);
-if(d>m){x*=m/d;y*=m/d}
-joyX=x/m;joyY=y/m;knob.style.transform=`translate(${x}px,${y}px)`;
-}
-joy.addEventListener('pointerdown',e=>{e.preventDefault();joyId=e.pointerId;joy.setPointerCapture(e.pointerId);joyMove(e)});
-joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyMove(e)});
-['pointerup','pointercancel'].forEach(ev=>joy.addEventListener(ev,()=>{joyId=null;joyX=joyY=0;knob.style.transform=''}));
+/* ROPES */
+let ropes=["#f2c14e","#1769b2","#f2e8df","#d51c42"];
 
-addEventListener('keydown',e=>{
-keys[e.key.toLowerCase()]=true;if(!playing)return;
-if(e.key==='j')doAttack(player,'jab');
-if(e.key==='k')doAttack(player,'power');
-if(e.key===' '){e.preventDefault();dodge(player,-player.dir)}
-if(e.key==='l')doAttack(player,'special');
-if(e.key==='Shift')setBlock(true);
+ropes.forEach((c,i)=>{
+ctx.strokeStyle=c;
+ctx.lineWidth=7;
+let y=floor-55+i*34;
+ctx.beginPath();
+ctx.moveTo(0,y);
+ctx.lineTo(W,y);
+ctx.stroke();
 });
-addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key==='Shift')setBlock(false)});
-addEventListener('resize',resize);
 
-updateRecord();resize();requestAnimationFrame(render);requestAnimationFrame(frame);
+/* POSTS */
+ctx.fillStyle="#f2c14e";
+ctx.fillRect(25,floor-100,13,170);
+ctx.fillRect(W-38,floor-100,13,170);
+
+/* RING CANVAS */
+ctx.fillStyle="#11647c";
+ctx.fillRect(0,floor+70,W,H-floor);
+}
+
+function draw(){
+ctx.setTransform(D,0,0,D,0,0);
+ctx.clearRect(0,0,W,H);
+
+drawBackground();
+
+if(player&&enemy){
+let fighters=[player,enemy].sort((a,b)=>a.y-b.y);
+
+fighters.forEach(f=>{
+let x=W/2+f.x;
+let y=floor+f.y;
+if(f.action==="ko")y+=15;
+
+drawFighter(ctx,f,x,y,Math.min(W/500,1.15));
+});
+
+/* EFFECT WORDS */
+effects.forEach(e=>{
+ctx.save();
+ctx.globalAlpha=Math.max(0,e.life);
+ctx.textAlign="center";
+ctx.font="bold 30px Anton";
+ctx.lineWidth=5;
+ctx.strokeStyle="#100713";
+ctx.strokeText(e.text,W/2+e.x,floor-250+e.y*.15);
+ctx.fillStyle="#f2c14e";
+ctx.fillText(e.text,W/2+e.x,floor-250+e.y*.15);
+ctx.restore();
+});
+}
+}
+
+/* --------------------------------
+   MOBILE JOYSTICK
+-------------------------------- */
+
+let joy=$("joy");
+let knob=$("knob");
+let joyId=null;
+
+function moveJoy(e){
+let r=joy.getBoundingClientRect();
+let x=e.clientX-r.left-r.width/2;
+let y=e.clientY-r.top-r.height/2;
+let max=r.width*.34;
+let distance=Math.hypot(x,y);
+
+if(distance>max){
+x=x/distance*max;
+y=y/distance*max;
+}
+
+joystick.x=x/max;
+joystick.y=y/max;
+
+knob.style.transform=`translate(${x}px,${y}px)`;
+}
+
+joy.addEventListener("pointerdown",e=>{
+e.preventDefault();
+joyId=e.pointerId;
+joy.setPointerCapture(e.pointerId);
+moveJoy(e);
+});
+
+joy.addEventListener("pointermove",e=>{
+if(e.pointerId===joyId)moveJoy(e);
+});
+
+function resetJoy(){
+joyId=null;
+joystick.x=0;
+joystick.y=0;
+knob.style.transform="";
+}
+
+joy.addEventListener("pointerup",resetJoy);
+joy.addEventListener("pointercancel",resetJoy);
+
+function bindButton(id,fn){
+let b=$(id);
+b.addEventListener("pointerdown",e=>{
+e.preventDefault();
+if(state!=="fight")return;
+fn();
+});
+}
+
+bindButton("jab",()=>attack(player,"jab"));
+bindButton("power",()=>attack(player,"power"));
+bindButton("dodge",()=>attack(player,"dodge"));
+bindButton("special",()=>attack(player,"special"));
+
+$("block").addEventListener("pointerdown",e=>{
+e.preventDefault();
+blocking=true;
+if(player&&state==="fight"){
+player.action="block";
+player.actionTime=999;
+}
+});
+
+function stopBlock(){
+blocking=false;
+if(player&&player.action==="block"){
+player.action="idle";
+player.actionTime=0;
+}
+}
+
+["pointerup","pointercancel","pointerleave"].forEach(ev=>{
+$("block").addEventListener(ev,stopBlock);
+});
+
+/* KEYBOARD CONTROLS */
+let keys={};
+
+addEventListener("keydown",e=>{
+keys[e.key.toLowerCase()]=true;
+
+if(e.key===" "){
+e.preventDefault();
+attack(player,"dodge");
+}
+if(e.key.toLowerCase()==="j")attack(player,"jab");
+if(e.key.toLowerCase()==="k")attack(player,"power");
+if(e.key.toLowerCase()==="l")attack(player,"special");
+if(e.key.toLowerCase()==="b"&&player){
+blocking=true;
+player.action="block";
+player.actionTime=999;
+}
+});
+
+addEventListener("keyup",e=>{
+keys[e.key.toLowerCase()]=false;
+if(e.key.toLowerCase()==="b")stopBlock();
+});
+
+let oldUpdate=update;
+
+function gameLoop(now){
+let dt=Math.min(.035,(now-last)/1000||0);
+last=now;
+
+if(state==="fight"){
+if(keys.arrowleft||keys.a)joystick.x=-1;
+else if(keys.arrowright||keys.d)joystick.x=1;
+else if(!joyId)joystick.x=0;
+
+if(keys.arrowup||keys.w)joystick.y=-1;
+else if(keys.arrowdown||keys.s)joystick.y=1;
+else if(!joyId)joystick.y=0;
+
+update(dt);
+}
+draw();
+requestAnimationFrame(gameLoop);
+}
+
+resize();
+requestAnimationFrame(gameLoop);
+
 </script>
 </body>
 </html>
